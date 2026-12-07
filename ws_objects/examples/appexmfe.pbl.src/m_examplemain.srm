@@ -9,6 +9,8 @@ type m_listview from menu within m_print
 end type
 type m_expandall from menu within m_view
 end type
+type m_dash30 from menu within m_view
+end type
 type m_showtoolbar from menu within m_view
 end type
 type m_- from menu within m_view
@@ -68,6 +70,8 @@ choose case ilv_parent.view
 		this.m_view.m_list.checked = true
 	case listviewreport!
 		this.m_view.m_details.checked = true
+	case else
+		// Another view - leave the menu items unchecked
 end choose
 
 
@@ -134,6 +138,7 @@ end type
 on m_print.create
 call super::create
 this.Text="&Print..."
+this.PanelText="Print"
 this.Shortcut=0
 this.m_tree=create m_tree
 this.m_listview=create m_listview
@@ -169,6 +174,12 @@ end on
 on m_dash13.create
 call super::create
 this.Visible=true
+end on
+
+on m_delete.create
+call super::create
+// Delete is hidden here, but the ribbon names the panel after its first item
+this.PanelText="Properties"
 end on
 
 on m_properties.create
@@ -272,6 +283,7 @@ end on
 
 type m_view from m_master`m_view within m_examplemain
 m_expandall m_expandall
+m_dash30 m_dash30
 m_showtoolbar m_showtoolbar
 m_- m_-
 end type
@@ -279,9 +291,11 @@ end type
 on m_view.create
 call super::create
 this.m_expandall=create m_expandall
+this.m_dash30=create m_dash30
 this.m_showtoolbar=create m_showtoolbar
 this.m_-=create m_-
 this.Item[UpperBound(this.item)+1]=this.m_expandall
+this.Item[UpperBound(this.item)+1]=this.m_dash30
 this.Item[UpperBound(this.item)+1]=this.m_showtoolbar
 this.Item[UpperBound(this.item)+1]=this.m_-
 end on
@@ -289,6 +303,7 @@ end on
 on m_view.destroy
 call super::destroy
 destroy(this.m_expandall)
+destroy(this.m_dash30)
 destroy(this.m_showtoolbar)
 destroy(this.m_-)
 end on
@@ -306,6 +321,7 @@ end on
 
 on m_largeicon.create
 call super::create
+this.PanelText="List"
 this.Visible=true
 this.Enabled=true
 this.ToolBarItemVisible=true
@@ -852,6 +868,7 @@ end event
 
 on m_expandall.create
 this.Text="&Expand All"
+this.PanelText="Tree"
 this.Microhelp="Expand all items on the selected Tree View Branch."
 this.ToolBarItemText="Expand All"
 this.ToolBarItemVisible=false
@@ -919,9 +936,17 @@ end event
 
 on m_showtoolbar.create
 this.Text="Show &Toolbar"
+this.PanelText="Toolbar"
 this.Checked=true
 this.MenuImage="images\tb_toolbars.svg"
 this.ButtonImage="images\tb_toolbars.svg"
+end on
+
+type m_dash30 from menu within m_view
+end type
+
+on m_dash30.create
+this.Text="-"
 end on
 
 type m_- from menu within m_view
@@ -944,6 +969,7 @@ end type
 
 on m_debugservices.create
 this.Text="Stop &Debug Services"
+this.PanelText="Services"
 this.Microhelp="Start/Stop the Debug Service."
 this.ToolBarItemName="images\run_example.svg"
 this.ToolBarItemText="Debug Service On"
@@ -1003,8 +1029,6 @@ event clicked;//////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
 integer	li_return
-menu		lm_menu
-n_cst_menu	lnv_menu
 
 if IsNull(gnv_app.inv_debug) or not IsValid(gnv_app.inv_debug) then
 	// Start the Debug Service.
@@ -1037,8 +1061,6 @@ on m_sqlspyservices.destroy
 end on
 
 event clicked;integer		li_return
-menu			lm_menu
-n_cst_menu	lnv_menu
 
 if IsNull(gnv_app.inv_debug) or not &
 	IsValid(gnv_app.inv_debug) then
@@ -1119,8 +1141,6 @@ event clicked;//////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
 integer 		li_return
-menu			lm_menu
-n_cst_menu	lnv_menu
 
 if IsNull(gnv_app.inv_debug) or &
 	not IsValid(gnv_app.inv_debug) then
@@ -1143,6 +1163,7 @@ end event
 
 on m_debuglog.create
 this.Text="Open Debug &Log Window"
+this.PanelText="Logs"
 this.Microhelp="Open/Close the Debug Log window."
 this.ToolBarItemName="images\app_notepad.svg"
 this.ToolBarItemText="Open Debug Log"
@@ -1202,8 +1223,6 @@ event clicked;//////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
 integer 		li_return
-menu			lm_menu
-n_cst_menu	lnv_menu
 
 if IsNull(gnv_app.inv_debug) or &
 	not IsValid(gnv_app.inv_debug) then
@@ -1233,12 +1252,12 @@ end event
 on m_sqlspy.create
 this.Text="Open &SQL Spy Window"
 this.Microhelp="Open/Close the SQL Spy window."
-this.ToolBarItemName="images\cat_sql_embedded.svg"
+this.ToolBarItemName="images\sql_spy_window.svg"
 this.ToolBarItemText="Open SQL Spy"
 this.ToolBarItemVisible=false
 this.ToolBarItemOrder=3
-this.MenuImage="images\cat_sql_embedded.svg"
-this.ButtonImage="images\cat_sql_embedded.svg"
+this.MenuImage="images\sql_spy_window.svg"
+this.ButtonImage="images\sql_spy_window.svg"
 end on
 
 type m_dash54 from menu within m_tools
@@ -1253,6 +1272,7 @@ end type
 
 on m_utilitypreferences.create
 this.Text="Set Utility &Preferences..."
+this.PanelText="Settings"
 this.Microhelp="Open the Utilities Preferences window."
 this.ToolBarItemVisible=false
 this.MenuImage="images\settings.svg"

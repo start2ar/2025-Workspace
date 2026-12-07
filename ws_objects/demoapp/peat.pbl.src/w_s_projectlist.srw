@@ -12,7 +12,7 @@ end forward
 global type w_s_projectlist from w_sheet
 string title = "Project List"
 string menuname = "m_peat_master"
-string icon = "project.ico"
+string icon = "images\folder_open.svg"
 event peat_estimate ( )
 event peat_actual ( )
 event peat_analyzer ( )
@@ -38,8 +38,7 @@ public function string of_getprojectname ()
 public function integer of_refresh ()
 public subroutine of_setexplorer (boolean ab_switch)
 public subroutine of_setlistview (treeviewitem atvi_old, treeviewitem atvi_new)
-public function long of_getprojectid ()
-public function integer of_addnewproject (string as_name)
+public function long of_addnewproject (string as_name)
 end prototypes
 
 event peat_estimate;call w_sheet::peat_estimate;OpenWithParm(w_r_estimates, il_ProjectId)
@@ -221,7 +220,7 @@ CHOOSE CASE atvi_new.level
 			li_rc1 = lv_project_info.of_SetDatasource( "d_ds_ProjectSummary", SQLCA, "name", "1")
 			li_rc1 = lv_project_info.of_addColumn("name","Category Name",Left!,750)
 			li_rc1 = lv_project_info.of_addColumn("estimated_hours","Estimated Hours",Right!,450)
-			li_rc1 = lv_project_info.of_addColumn("actual_hours","Actual Hours",Right!,350)
+			li_rc1 = lv_project_info.of_addColumn("actual_hours","Actual Hours",Right!,450)
 	CASE 2
 		// when a Category Item is selected, set up the following columns
 		// in the Listview, and use the proper datasource.  If the Category
@@ -231,26 +230,25 @@ CHOOSE CASE atvi_new.level
 		IF atvi_new.label <> 'Derived Items' THEN
 			li_rc1 = lv_project_info.of_SetDatasource( "d_ds_CategorySummary", SQLCA, "name", "2")
 			li_rc1 = lv_project_info.of_addColumn("name","Name",Left!,700)
-			li_rc1 = lv_project_info.of_addColumn("estimated_hours","Est Hours",Right!,300)
-			li_rc1 = lv_project_info.of_addColumn("actual_hours","Act Hours",Right!,300)
-			li_rc1 = lv_project_info.of_addColumn("estimated_cost","Est Cost",Right!,300)
-			li_rc1 = lv_project_info.of_addColumn("actual_cost","Act Cost",Right!,300)
+			li_rc1 = lv_project_info.of_addColumn("estimated_hours","Est Hours",Right!,360)
+			li_rc1 = lv_project_info.of_addColumn("actual_hours","Act Hours",Right!,360)
+			li_rc1 = lv_project_info.of_addColumn("estimated_cost","Est Cost",Right!,360)
+			li_rc1 = lv_project_info.of_addColumn("actual_cost","Act Cost",Right!,360)
 		ELSE
 			li_rc1 = lv_project_info.of_SetDatasource( "d_ds_DerivedSummary", SQLCA, "name", "2")
 			li_rc1 = lv_project_info.of_addColumn("name","Name",Left!,700)
-			li_rc1 = lv_project_info.of_addColumn("estimated_hours","Est Hours",Right!,300)
-			li_rc1 = lv_project_info.of_addColumn("actual_hours","Act Hours",Right!,300)
-			li_rc1 = lv_project_info.of_addColumn("estimated_cost","Est Cost",Right!,300)
-			li_rc1 = lv_project_info.of_addColumn("actual_cost","Act Cost",Right!,300)
+			li_rc1 = lv_project_info.of_addColumn("estimated_hours","Est Hours",Right!,360)
+			li_rc1 = lv_project_info.of_addColumn("actual_hours","Act Hours",Right!,360)
+			li_rc1 = lv_project_info.of_addColumn("estimated_cost","Est Cost",Right!,360)
+			li_rc1 = lv_project_info.of_addColumn("actual_cost","Act Cost",Right!,360)
 		END IF
+		CASE ELSE
+			// Other levels have no columns to show
 END CHOOSE
 
 end subroutine
 
-public function long of_getprojectid ();Return il_ProjectId
-end function
-
-public function integer of_addnewproject (string as_name);long 				ll_ret, ll_handle
+public function long of_addnewproject (string as_name);long 				ll_ret, ll_handle
 treeviewitem	ltv_local
 
 //This function is called after a new project has been added to refresh
@@ -318,6 +316,12 @@ event close;call super::close;this.of_setExplorer(FALSE)
 
 end event
 
+event activate;call super::activate;// The frame's ribbon shows this sheet's menu now; it gets the windows' font again
+If IsValid(w_f_peat) Then
+	If w_f_peat.DisplayMenuAsRibbonBar Then w_f_peat.Post of_SetRibbonFont()
+End If
+end event
+
 event open;call super::open;this.of_setExplorer(TRUE)
 inv_Explorer.of_setControls(tv_project_list, lv_project_info)
 end event
@@ -327,22 +331,19 @@ event resize;call w_sheet::resize;IF IsValid(inv_explorer) THEN
 END IF
 end event
 
-event pfc_preopen;call super::pfc_preopen;// PFC security is only on when peat_security.ini is present
-If IsValid(gnv_app.inv_security) Then gnv_app.inv_security.of_SetSecurity(This)
-end event
-
 type tv_project_list from u_tv within w_s_projectlist
 integer y = 24
 integer width = 905
+string facename = "Segoe UI"
 long backcolor = 1090519039
 boolean linesatroot = true
 grsorttype sorttype = ascending!
-string picturename[] = {"popen.bmp","iopen.bmp"}
+string picturename[] = {"images\folder.svg","images\cat_user_objects.svg"}
 long statepicturemaskcolor = 1090519039
 end type
 
 event selectionchanged;call super::selectionchanged;INTEGER 			li_rc1
-LONG 				ll_row, ll_current
+LONG 				ll_row
 N_DS 				lds_current
 TreeViewItem 	ltvi_new, ltvi_old
 any 				la_any[20]
@@ -391,10 +392,11 @@ type lv_project_info from u_lv within w_s_projectlist
 integer x = 983
 integer y = 32
 integer taborder = 2
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 1090519039
 listviewview view = listviewreport!
-string largepicturename[] = {"iopen.bmp","object.bmp"}
-string smallpicturename[] = {"iopen.bmp","object.bmp"}
+string largepicturename[] = {"images\cat_user_objects.svg","images\example.svg"}
+string smallpicturename[] = {"images\cat_user_objects.svg","images\example.svg"}
 end type
 

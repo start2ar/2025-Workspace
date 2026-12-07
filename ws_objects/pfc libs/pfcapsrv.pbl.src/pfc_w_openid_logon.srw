@@ -515,6 +515,8 @@ If lnv_json.LoadString(as_json) = "" Then
 				Case JsonStringItem!
 					li_count = 1
 					as_groups[1] = lnv_json.GetItemString(ll_claim)
+				Case Else
+					// Any other type of claim has no groups
 			End Choose
 			Exit
 		End If
@@ -594,6 +596,8 @@ For ll_pos = 1 To Len(ls_payload)
 			ls_payload = Replace(ls_payload, ll_pos, 1, "+")
 		Case "_"
 			ls_payload = Replace(ls_payload, ll_pos, 1, "/")
+		Case Else
+			// Any other character is the same in Base64 and Base64url
 	End Choose
 Next
 Do While Mod(Len(ls_payload), 4) <> 0
@@ -1418,10 +1422,7 @@ protected function integer of_openbrowser (string as_url);//////////////////////
 //
 //////////////////////////////////////////////////////////////////////////////
 
-inet	linet
-
-If GetContextService("Internet", linet) <> 1 Then Return -1
-If linet.HyperlinkToURL(as_url) <> 1 Then Return -1
+If OpenURL(as_url) <> 1 Then Return -1
 Return 1
 end function
 

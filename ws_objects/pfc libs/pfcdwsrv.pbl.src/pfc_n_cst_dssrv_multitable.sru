@@ -183,7 +183,7 @@ li_rc = of_RestoreUpdateSettings ( lnv_originalupdate )
 If li_rc < 0 Then Return li_rc
 
 // All updates have succesfully occurred, Reset the flags if appropriate.
-IF ab_resetflags = TRUE THEN ids_requestor.ResetUpdate ( ) 
+IF ab_resetflags THEN ids_requestor.ResetUpdate ( ) 
 
 Return 1
 end function
@@ -1045,9 +1045,7 @@ integer	li_tablecount
 integer	li_tablecnt
 integer	li_colcount
 integer	li_cnt
-integer  li_upper
 string	ls_colname
-string	ls_colattributes
 string	ls_dbname
 string	ls_table
 string 	ls_empty[]
@@ -1125,7 +1123,6 @@ integer	li_colcount
 integer	li_cnt
 integer  li_upper
 string	ls_colname
-string	ls_colattributes
 string	ls_dbname
 string	ls_table
 string 	ls_empty[]

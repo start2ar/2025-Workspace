@@ -27,13 +27,15 @@ type dw_complexity from u_dw within w_r_projectwizard
 end type
 type dw_category from u_dw within w_r_projectwizard
 end type
+type p_rowfocus from u_p within w_r_projectwizard
+end type
 end forward
 
 global type w_r_projectwizard from w_response
 integer width = 2629
 integer height = 1520
 string title = "Project Wizard"
-string icon = "Projinfo.ico"
+string icon = "images\example_new.svg"
 cb_cancel cb_cancel
 cb_next cb_next
 cb_back cb_back
@@ -46,6 +48,7 @@ dw_derived_item dw_derived_item
 dw_team dw_team
 dw_complexity dw_complexity
 dw_category dw_category
+p_rowfocus p_rowfocus
 end type
 global w_r_projectwizard w_r_projectwizard
 
@@ -154,6 +157,8 @@ IF as_direction = "back" THEN
 			// to finish.  Since the user moved back, change the
 			// text back to next.
 			cb_next.Text = "&Next >"	
+		CASE ELSE
+			// Page 1 is the first page: there is no page before it
 		END CHOOSE
 		
 	// User pressed next
@@ -184,6 +189,8 @@ IF as_direction = "back" THEN
 			
 			// on the last datawindow, the next button should be changed to finish
 			cb_next.text = "&Finish"
+		CASE ELSE
+			// The last page shows Finish, so this function isn't called for it
 		END CHOOSE
 	END IF
 
@@ -256,7 +263,7 @@ private function boolean of_delete (string as_type);// This function will check 
 // displays the count).  If it does, the user will be warned that the dependent
 // rows will be deleted and ask if they wish to continue.  
 
-long	ll_row, ll_limit
+long	ll_row
 
 ll_row = idw_active.GetRow()
 IF idw_active.Object.dependent_count[ll_row] > 0 THEN
@@ -289,6 +296,7 @@ this.dw_derived_item=create dw_derived_item
 this.dw_team=create dw_team
 this.dw_complexity=create dw_complexity
 this.dw_category=create dw_category
+this.p_rowfocus=create p_rowfocus
 iCurrent=UpperBound(this.Control)
 this.Control[iCurrent+1]=this.cb_cancel
 this.Control[iCurrent+2]=this.cb_next
@@ -302,6 +310,7 @@ this.Control[iCurrent+9]=this.dw_derived_item
 this.Control[iCurrent+10]=this.dw_team
 this.Control[iCurrent+11]=this.dw_complexity
 this.Control[iCurrent+12]=this.dw_category
+this.Control[iCurrent+13]=this.p_rowfocus
 end on
 
 on w_r_projectwizard.destroy
@@ -318,11 +327,12 @@ destroy(this.dw_derived_item)
 destroy(this.dw_team)
 destroy(this.dw_complexity)
 destroy(this.dw_category)
+destroy(this.p_rowfocus)
 end on
 
 event open;call super::open;
 w_s_projectlist	w_Active
-string				ls_ini, ls_tag
+string				ls_ini
 
 // Get the project id sent in
 il_ProjectId = message.DoubleParm
@@ -388,6 +398,7 @@ type cb_cancel from u_cb within w_r_projectwizard
 integer x = 2199
 integer y = 1292
 integer taborder = 100
+string facename = "Segoe UI"
 string text = "Cancel"
 end type
 
@@ -400,6 +411,7 @@ type cb_next from u_cb within w_r_projectwizard
 integer x = 1495
 integer y = 1292
 integer taborder = 90
+string facename = "Segoe UI"
 boolean bringtotop = true
 string text = "&Next >"
 boolean default = true
@@ -419,6 +431,7 @@ type cb_back from u_cb within w_r_projectwizard
 integer x = 1143
 integer y = 1292
 integer taborder = 80
+string facename = "Segoe UI"
 boolean bringtotop = true
 boolean enabled = false
 string text = "< &Back"
@@ -434,7 +447,7 @@ integer x = 55
 integer y = 60
 integer width = 635
 integer height = 1288
-string picturename = "wizard.bmp"
+string picturename = "images\wizard.svg"
 end type
 
 type cb_add from u_cb within w_r_projectwizard
@@ -443,6 +456,7 @@ boolean visible = false
 integer x = 773
 integer y = 1096
 integer taborder = 60
+string facename = "Segoe UI"
 string text = "&Add"
 end type
 
@@ -459,6 +473,7 @@ boolean visible = false
 integer x = 1157
 integer y = 1096
 integer taborder = 70
+string facename = "Segoe UI"
 string text = "&Delete"
 end type
 
@@ -476,6 +491,7 @@ integer x = 773
 integer y = 60
 integer width = 1778
 integer height = 220
+string facename = "Segoe UI"
 string text = ""
 end type
 
@@ -537,6 +553,8 @@ ELSEIF this.object.start_date[1] > this.object.end_date[1] THEN
 	this.SetColumn("start_date")
 	lb_Error = TRUE
 	
+ELSE
+	// The project name and dates are valid
 END IF
 
 
@@ -575,7 +593,8 @@ end type
 
 event constructor;call super::constructor;// Set the processing information
 this.of_SetTransObject(SQLCA)
-this.SetRowFocusIndicator(Hand!)
+// The row pointer is the picture of p_rowfocus
+this.SetRowFocusIndicator(parent.p_rowfocus)
 this.of_SetRowManager(TRUE)
 end event
 
@@ -597,7 +616,8 @@ end type
 
 event constructor;call super::constructor;// Set the processing information
 this.of_SetTransObject(SQLCA)
-this.SetRowFocusIndicator(Hand!)
+// The row pointer is the picture of p_rowfocus
+this.SetRowFocusIndicator(parent.p_rowfocus)
 this.of_SetRowManager(TRUE)
 end event
 
@@ -610,7 +630,6 @@ event pfc_deleterow;// Override the ancestor and call the of_delete function to 
 // user before deleteing.  of_delete will return a true if the user still
 // wants to delete
 
-long	ll_row, ll_limit
 
 IF parent.of_delete("category") THEN
 	call super::pfc_deleterow
@@ -632,7 +651,8 @@ end type
 
 event constructor;call super::constructor;// Set the processing information
 this.of_SetTransObject(SQLCA)
-this.SetRowFocusIndicator(Hand!)
+// The row pointer is the picture of p_rowfocus
+this.SetRowFocusIndicator(parent.p_rowfocus)
 this.of_SetRowManager(TRUE)
 end event
 
@@ -645,7 +665,6 @@ event pfc_deleterow;// Override the ancestor and call the of_delete function to 
 // user before deleteing.  of_delete will return a true if the user still
 // wants to delete
 
-long	ll_row, ll_limit
 
 IF parent.of_delete("category") THEN
 	call super::pfc_deleterow
@@ -668,7 +687,8 @@ end type
 event constructor;call super::constructor;
 // Set the processing information
 this.of_SetTransObject(SQLCA)
-this.SetRowFocusIndicator(Hand!)
+// The row pointer is the picture of p_rowfocus
+this.SetRowFocusIndicator(parent.p_rowfocus)
 this.of_SetRowManager(TRUE)
 
 end event
@@ -682,7 +702,6 @@ event pfc_deleterow;// Override the ancestor and call the of_delete function to 
 // user before deleteing.  of_delete will return a true if the user still
 // wants to delete
 
-long	ll_row, ll_limit
 
 IF parent.of_delete("category") THEN
 	call super::pfc_deleterow
@@ -692,3 +711,12 @@ Return 1
 
 end event
 
+type p_rowfocus from u_p within w_r_projectwizard
+boolean visible = false
+integer x = 0
+integer y = 0
+integer width = 73
+integer height = 64
+boolean originalsize = true
+string picturename = "images\row_arrow.png"
+end type

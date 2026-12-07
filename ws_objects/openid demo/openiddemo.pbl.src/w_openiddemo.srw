@@ -298,6 +298,8 @@ Do While FileRead(li_file, ls_line) >= 0
 			as_keys[li_count] = Trim(Left(ls_line, ll_pos - 1))
 			as_values[li_count] = Trim(Mid(ls_line, ll_pos + 1))
 		End If
+	Else
+		// A comment, a blank line, or a key in another section
 	End If
 Loop
 FileClose(li_file)
@@ -405,6 +407,8 @@ For ll_i = 1 To ll_len
 			lb_escape = True
 		ElseIf ls_char = "~"" Then
 			lb_string = False
+		Else
+			// Any other character in a string: copied as it is
 		End If
 		Continue
 	End If
@@ -518,6 +522,8 @@ Choose Case tab_1.tabpg_oauth2.ddlb_flow.FindItem(tab_1.tabpg_oauth2.ddlb_flow.T
 		Return inv_oauth2.DEVICECODE
 	Case 3
 		Return inv_oauth2.CLIENTCREDENTIALS
+	Case Else
+		// The authorization code flow, below
 End Choose
 Return inv_oauth2.AUTHORIZATIONCODE
 end function
@@ -749,6 +755,8 @@ Choose Case ai_rc
 		Return "The identity provider's response is not valid."
 	Case -6
 		Return ls_error
+	Case Else
+		// Any other code: the error, below
 End Choose
 Return "Error " + String(ai_rc) + ": " + ls_error
 end function
@@ -909,7 +917,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long backcolor = 67108864
 boolean raggedright = true
 boolean focusonbuttondown = true
@@ -1038,7 +1046,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "The identity provider and the application registered with it.  They are read from the [OpenID] section of openiddemo.ini (copy openiddemo.ini.example, next to it); see the README for Authentik, Microsoft Entra ID and Google.  Change them here to try other values: they are used by the other tabs, but not saved."
@@ -1055,7 +1063,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "&Authorization endpoint:"
@@ -1073,7 +1081,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 borderstyle borderstyle = stylelowered!
@@ -1089,7 +1097,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "&Token endpoint:"
@@ -1107,7 +1115,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 borderstyle borderstyle = stylelowered!
@@ -1123,7 +1131,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "&Userinfo endpoint:"
@@ -1141,7 +1149,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 borderstyle borderstyle = stylelowered!
@@ -1157,7 +1165,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "&Device endpoint:"
@@ -1175,7 +1183,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 borderstyle borderstyle = stylelowered!
@@ -1191,7 +1199,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Client &ID:"
@@ -1209,7 +1217,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 borderstyle borderstyle = stylelowered!
@@ -1225,7 +1233,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Client &secret:"
@@ -1243,7 +1251,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 boolean password = true
@@ -1260,7 +1268,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "S&cope:"
@@ -1278,7 +1286,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 borderstyle borderstyle = stylelowered!
@@ -1294,7 +1302,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "&Groups claim:"
@@ -1312,7 +1320,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 borderstyle borderstyle = stylelowered!
@@ -1389,7 +1397,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "PFC's logon window, w_openid_logon (gnv_app.of_OpenIDLogonDlg).  With the password grant, the user types the user ID and password in it; with the authorization code flow, the user signs in in the web browser, with MFA and single sign-on.  The groups come from the userinfo response or the ID token."
@@ -1399,7 +1407,7 @@ end type
 type rb_password from radiobutton within tabpg_signin
 integer x = 32
 integer y = 240
-integer width = 1700
+integer width = 1780
 integer height = 80
 integer taborder = 10
 integer textsize = -8
@@ -1407,7 +1415,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "&Password grant: the logon window asks for the user ID and password"
@@ -1417,7 +1425,7 @@ end type
 type rb_code from radiobutton within tabpg_signin
 integer x = 32
 integer y = 320
-integer width = 1700
+integer width = 1780
 integer height = 80
 integer taborder = 20
 integer textsize = -8
@@ -1425,7 +1433,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Authorization &code flow with PKCE: sign in in the web browser"
@@ -1434,7 +1442,7 @@ end type
 type cbx_responses from checkbox within tabpg_signin
 integer x = 32
 integer y = 400
-integer width = 1700
+integer width = 1780
 integer height = 80
 integer taborder = 30
 integer textsize = -8
@@ -1442,7 +1450,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Show the identity provider's &responses in the logon window"
@@ -1462,14 +1470,14 @@ end event
 type st_user from statictext within tabpg_signin
 integer x = 32
 integer y = 524
-integer width = 300
+integer width = 320
 integer height = 64
 integer textsize = -8
 integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Signed in as:"
@@ -1477,7 +1485,7 @@ boolean focusrectangle = false
 end type
 
 type sle_user from singlelineedit within tabpg_signin
-integer x = 340
+integer x = 360
 integer y = 512
 integer width = 1000
 integer height = 84
@@ -1487,7 +1495,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean autohscroll = true
 boolean displayonly = true
@@ -1505,7 +1513,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean vscrollbar = true
 boolean autovscroll = true
@@ -1575,7 +1583,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "The OAuth 2.0 service, n_cst_oauth2, gets tokens for the application with the flows the logon window doesn't use, besides the authorization code flow: with the device code flow, the code is put on the clipboard and the sign-in page opens (the user can sign in on another device); with client credentials, the application signs in with its own secret, without a user.  Refresh uses the refresh token, so the user signs in only once."
@@ -1592,7 +1600,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "&Flow:"
@@ -1610,7 +1618,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean sorted = false
 boolean vscrollbar = true
@@ -1674,7 +1682,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean vscrollbar = true
 boolean autovscroll = true
@@ -1752,7 +1760,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "The groups of the sign-in, or groups typed here, are mapped to PFC security groups with [GroupMap] (n_cst_security.of_MapGroups); of_InitSecurity applies their settings.  First scan this demo with the security scanner, and set the groups' permissions in the security administrator (see the README)."
@@ -1769,7 +1777,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Identity provider &groups, one per line:"
@@ -1787,7 +1795,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean vscrollbar = true
 boolean autovscroll = true
@@ -1804,7 +1812,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Group &map, provider group=PFC group:"
@@ -1822,7 +1830,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean vscrollbar = true
 boolean autovscroll = true
@@ -1850,7 +1858,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "PFC security groups:"
@@ -1868,7 +1876,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean vscrollbar = true
 boolean sorted = false
@@ -1896,7 +1904,7 @@ integer weight = 400
 fontcharset fontcharset = ansi!
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = ""

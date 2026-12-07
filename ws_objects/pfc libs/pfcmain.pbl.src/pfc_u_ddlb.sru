@@ -13,7 +13,7 @@ integer textsize = -8
 integer weight = 400
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean vscrollbar = true
 borderstyle borderstyle = stylelowered!
@@ -763,7 +763,7 @@ integer 	li_limit
 
 li_limit = UpperBound( as_items )
 
-if ab_append = false then
+if Not ab_append then
 	this.reset( )
 end if
 

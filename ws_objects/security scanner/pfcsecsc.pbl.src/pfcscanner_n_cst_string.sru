@@ -24,8 +24,6 @@ public function boolean of_isalphanum (string as_source)
 public function string of_quote (string as_source)
 public function boolean of_isspace (string as_source)
 public function boolean of_ispunctuation (string as_source)
-public function long of_lastpos (string as_source, string as_target, long al_start)
-public function long of_lastpos (string as_source, string as_target)
 public function string of_globalreplace (string as_source, string as_old, string as_new, boolean ab_ignorecase)
 public function string of_globalreplace (string as_source, string as_old, string as_new)
 public function long of_countoccurrences (string as_source, string as_target)
@@ -45,10 +43,7 @@ public function string of_wordcap (string as_source)
 public function string of_removenonprint (string as_source)
 public function boolean of_isempty (string as_source)
 public function boolean of_isprintable (string as_source)
-public function boolean of_isformat (string as_source)
 public function string of_removewhitespace (string as_source)
-public function boolean of_IsComparisonOperator (string as_source)
-public function boolean of_IsArithmeticOperator (string as_source)
 public function long of_arraytostring (string as_source[], string as_delimiter, ref string as_ref_string)
 end prototypes
 
@@ -469,55 +464,6 @@ loop
 return True
 end function
 
-public function long of_lastpos (string as_source, string as_target, long al_start);//////////////////////////////////////////////////////////////////////////////
-//	Function:  		of_LastPos	
-//////////////////////////////////////////////////////////////////////////////
-Long	ll_Cnt, ll_Pos
-
-//Check for Null Parameters.
-IF IsNull(as_source) or IsNull(as_target) or IsNull(al_start) Then
-	SetNull(ll_Cnt)
-	Return ll_Cnt
-End If
-
-//Check for an empty string
-If Len(as_Source) = 0 Then
-	Return 0
-End If
-
-// Check for the starting position, 0 means start at the end.
-If al_start=0 Then  
-	al_start=Len(as_Source)
-End If
-
-//Perform find
-For ll_Cnt = al_start to 1 Step -1
-	ll_Pos = Pos(as_Source, as_Target, ll_Cnt)
-	If ll_Pos = ll_Cnt Then 
-		//String was found
-		Return ll_Cnt
-	End If
-Next
-
-//String was not found
-Return 0
-end function
-
-public function long of_lastpos (string as_source, string as_target);//////////////////////////////////////////////////////////////////////////////
-//	Function:  		of_LastPos	
-//////////////////////////////////////////////////////////////////////////////
-
-//Check for Null Parameters.
-IF IsNull(as_source) or IsNull(as_target) Then
-	Long ll_null
-	SetNull(ll_null)
-	Return ll_null
-End If
-
-//Set the starting position and perform the search
-Return of_LastPos (as_source, as_target, Len(as_Source))
-end function
-
 public function string of_globalreplace (string as_source, string as_old, string as_new, boolean ab_ignorecase);//////////////////////////////////////////////////////////////////////////////
 //	Function:  		of_GlobalReplace
 //////////////////////////////////////////////////////////////////////////////
@@ -820,21 +766,18 @@ If IsNull(as_source) or IsNull(ab_remove_spaces) or IsNull(ab_remove_nonprint) T
 	Return ls_null
 End If
 
-If ab_remove_spaces and ab_remove_nonprint Then
-	// Remove spaces and nonprintable characters from the beginning and end 
-	// of a string.
-	as_source = of_LeftTrim (as_source, ab_remove_spaces, ab_remove_nonprint)
-	as_source = of_RightTrim(as_source, ab_remove_spaces, ab_remove_nonprint)
-
-ElseIf ab_remove_nonprint Then
-	// Remove nonprintable characters from the beginning and end
-	// of a string.
+If ab_remove_nonprint Then
+	// Remove nonprintable characters, and spaces when ab_remove_spaces is
+	// True, from the beginning and end of a string.
 	as_source = of_LeftTrim (as_source, ab_remove_spaces, ab_remove_nonprint)
 	as_source = of_RightTrim(as_source, ab_remove_spaces, ab_remove_nonprint)
 
 ElseIf ab_remove_spaces Then
 	//Remove spaces from the beginning and end of a string.
 	as_source = Trim(as_source)
+
+Else
+	//Nothing to remove: return the string as it is
 
 End If
 
@@ -973,6 +916,8 @@ For ll_pos = 1 to ll_stringlength
 		lc_string[ll_pos] = Upper(lc_char)
 		//The next character should not be capitalized
 		lb_capnext = False
+	Else
+		//A letter inside a word stays lowercase
 	End If
 Next
 
@@ -987,7 +932,6 @@ public function string of_removenonprint (string as_source);////////////////////
 //	Function:  		of_RemoveNonPrint
 //////////////////////////////////////////////////////////////////////////////
 char		lch_char
-boolean	lb_printable_char
 long		ll_pos = 1
 long		ll_loop
 string	ls_source
@@ -1074,60 +1018,10 @@ loop
 return True
 end function
 
-public function boolean of_isformat (string as_source);//////////////////////////////////////////////////////////////////////////////
-//	Function:  		of_IsFormat
-//////////////////////////////////////////////////////////////////////////////
-long		ll_count=0
-long		ll_length
-char		lc_char[]
-integer	li_ascii
-
-//Check parameters
-If IsNull(as_source) Then
-	boolean lb_null
-	SetNull(lb_null)
-	Return lb_null
-End If
-
-//Get the length
-ll_length = Len (as_source)
-
-//Check for at least one character
-If ll_length=0 Then
-	Return False
-End If
-
-//Move string into array of chars
-lc_char = as_source
-
-//Perform loop around all characters
-//Quit loop if Non Operator character is found
-do while ll_count<ll_length
-	ll_count ++
-	
-	//Get ASC code of character.
-	li_ascii = Asc (lc_char[ll_count])
-	
-	If (li_ascii>=33 and li_ascii<=47) or &
-		(li_ascii>=58 and li_ascii<=64) or &
-		(li_ascii>=91 and li_ascii<=96) or &
-		(li_ascii>=123 and li_ascii<=126) Then
-		//Character is a Format.
-		//Continue with the next character.
-	Else
-		Return False
-	End If
-loop
-	
-// Entire string is made of Format characters.
-return True
-end function
-
 public function string of_removewhitespace (string as_source);//////////////////////////////////////////////////////////////////////////////
 //	Function:  		of_RemoveWhiteSpace
 //////////////////////////////////////////////////////////////////////////////
 char		lch_char
-boolean	lb_printable_char
 long		ll_pos = 1
 long		ll_loop
 string	ls_source
@@ -1156,118 +1050,16 @@ NEXT
 Return ls_source
 end function
 
-public function boolean of_IsComparisonOperator (string as_source);//////////////////////////////////////////////////////////////////////////////
-//	Function:  		of_IsComparisonOperator
-//////////////////////////////////////////////////////////////////////////////
-long		ll_count=0
-long		ll_length
-char		lc_char[]
-integer	li_ascii
-
-//Check parameters
-If IsNull(as_source) Then
-	boolean lb_null
-	SetNull(lb_null)
-	Return lb_null
-End If
-
-//Get the length
-ll_length = Len (as_source)
-
-//Check for at least one character
-If ll_length=0 Then
-	Return False
-End If
-
-//Move string into array of chars
-lc_char = as_source
-
-//Perform loop around all characters
-//Quit loop if Non Operator character is found
-do while ll_count<ll_length
-	ll_count ++
-	
-	//Get ASC code of character.
-	li_ascii = Asc (lc_char[ll_count])
-	
-	If li_ascii=60 or			/* < less than */	 & 
-		li_ascii=61 or			/* = equal */		 & 
-		li_ascii=62 Then		/* > greater than */
-		//Character is an Comparison Operator.
-		//Continue with the next character.
-	Else
-		Return False
-	End If
-loop
-	
-// Entire string is made of Comparison Operators.
-return True
-end function
-
-public function boolean of_IsArithmeticOperator (string as_source);//////////////////////////////////////////////////////////////////////////////
-//	Function:  		of_IsArithmeticOperator
-//////////////////////////////////////////////////////////////////////////////
-long		ll_count=0
-long		ll_length
-char		lc_char[]
-integer	li_ascii
-
-//Check parameters
-If IsNull(as_source) Then
-	boolean lb_null
-	SetNull(lb_null)
-	Return lb_null
-End If
-
-//Get the length
-ll_length = Len (as_source)
-
-//Check for at least one character
-If ll_length=0 Then
-	Return False
-End If
-
-//Move string into array of chars
-lc_char = as_source
-
-//Perform loop around all characters
-//Quit loop if Non Operator character is found
-do while ll_count<ll_length
-	ll_count ++
-	
-	//Get ASC code of character.
-	li_ascii = Asc (lc_char[ll_count])
-	
-	If li_ascii=40 or			/* ( left parenthesis */	 & 
-		li_ascii=41 or			/* ) right parenthesis */	 & 
-		li_ascii=43 or			/* + addition */				 & 
-		li_ascii=45 or			/* - subtraction */			 & 
-		li_ascii=42 or			/* * multiplication */		 & 
-		li_ascii=47 or			/* / division */				 & 
-		li_ascii=94 Then		/* ^ power */	
-		//Character is an operator.
-		//Continue with the next character.
-	Else
-		Return False
-	End If
-loop
-	
-// Entire string is made of arithmetic operators.
-return True
-end function
-
 public function long of_arraytostring (string as_source[], string as_delimiter, ref string as_ref_string);//////////////////////////////////////////////////////////////////////////////
 //	Function:  		of_ArrayToString
 //////////////////////////////////////////////////////////////////////////////
-long		ll_DelLen, ll_Pos, ll_Count, ll_ArrayUpBound
-string 	ls_holder
-boolean	lb_EntryFound = False
+long		ll_Count, ll_ArrayUpBound
 
 //Get the array size
 ll_ArrayUpBound = UpperBound(as_source[])
 
 //Check parameters
-IF IsNull(as_delimiter) or (Not ll_ArrayUpBound>0) Then
+IF IsNull(as_delimiter) or (ll_ArrayUpBound <= 0) Then
 	Return -1
 End If
 

@@ -314,8 +314,6 @@ event pfc_apply;call super::pfc_apply;//////////////////////////////////////////
 */
 //////////////////////////////////////////////////////////////////////////////
 decimal {2} ldc_zoom
-string ls_zoom
-n_cst_string	lnv_string
 
 em_zoom.GetData ( ldc_zoom ) 
 inv_zoomattrib.ii_zoom =  Round ( ldc_zoom * 100, 0 ) 
@@ -724,7 +722,7 @@ integer textsize = -8
 integer weight = 400
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Preview"
@@ -740,7 +738,7 @@ integer textsize = -8
 integer weight = 400
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 long backcolor = 67108864
 string text = "Zoom To"

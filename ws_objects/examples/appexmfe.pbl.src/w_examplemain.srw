@@ -59,7 +59,6 @@ n_cst_examplecatalog	inv_catalog
 end variables
 
 forward prototypes
-public function integer of_openexample (window aw_window, n_cst_mruattrib anv_mruattrib)
 public function integer of_layoutclient ()
 public function integer of_setribbon (boolean ab_ribbon)
 protected function integer of_controltop ()
@@ -123,10 +122,12 @@ event ue_statusbarclicked;choose case as_name
 		im_debuglogwindow.Event clicked()
 	case "sqlspywin"
 		im_sqlspywindow.Event clicked()
+	case else
+		// Other status bar items have no action
 end choose
 end event
 
-event ue_statusbarrbuttonup;integer	li_rc
+event ue_statusbarrbuttonup;
 integer	li_x
 integer	li_y
 m_utilityproperties	lm_popmenu
@@ -167,44 +168,54 @@ Choose Case ls_id
 		choose case as_action
 			case "open"
 				im_debugservices.text = "Stop Debug Services"
-				ls_bitmap = 'dbsvc.bmp'
+				ls_bitmap = 'images\sb_debugsrv.svg'
 			case "close"
 				im_debugservices.text = "Start Debug Services"
 
-				ls_bitmap = 'dbsvcoff.bmp'		
+				ls_bitmap = 'images\sb_debugsrv_off.svg'		
+			case else
+				// Other actions don't change the status bar
 		end choose
 
 	Case 'sqlspysrv'
 		choose case as_action
 			case "open"
 				im_sqlspyservices.text = "Stop SQL Spy Services"
-				ls_bitmap = 'sspysvcs.bmp'
+				ls_bitmap = 'images\sb_sqlspysrv.svg'
 			case "close"
 				im_sqlspyservices.text = "Start SQL Spy Services"
-				ls_bitmap = 'sssvcoff.bmp'		
+				ls_bitmap = 'images\sb_sqlspysrv_off.svg'		
+			case else
+				// Other actions don't change the status bar
 		end choose
 
 	Case 'debuglogwin'
 		choose case as_action
 			case "open"
 				im_debuglogwindow.text = "Close Debug Log Window"
-				ls_bitmap = 'dblogwin.bmp'
+				ls_bitmap = 'images\sb_debuglogwin.svg'
 
 			case "close"
 				im_debuglogwindow.text = "Open Debug Log Window"
-				ls_bitmap = 'dlgwnoff.bmp'
+				ls_bitmap = 'images\sb_debuglogwin_off.svg'
+			case else
+				// Other actions don't change the status bar
 		end choose		
 		
 	Case 'sqlspywin'		
 		choose case Lower(as_action)
 			case "open"
 				im_sqlspywindow.text = "Close SQL Spy Window"
-				ls_bitmap = 'sspywin.bmp'		
+				ls_bitmap = 'images\sb_sqlspywin.svg'		
 			case "close"
 				im_sqlspywindow.text = "Open SQL Spy Window"
-				ls_bitmap = 'sswinoff.bmp'
+				ls_bitmap = 'images\sb_sqlspywin_off.svg'
+			case else
+				// Other actions don't change the status bar
 		end choose
 		
+	Case Else
+		// Other objects have no status bar item
 End Choose
 
 If Len(ls_id) > 0 And Len(ls_bitmap) > 0 Then
@@ -215,14 +226,6 @@ End If
 
 return 1
 end event
-
-public function integer of_openexample (window aw_window, n_cst_mruattrib anv_mruattrib);w_master			lw_window
-
-
-OpenWithParm(lw_window, anv_mruattrib.is_menuitemkey, anv_mruattrib.is_classname)
-
-Return 1
-end function
 
 public function integer of_layoutclient ();//////////////////////////////////////////////////////////////////////////////
 //
@@ -467,10 +470,10 @@ of_SetStatusBar(true)
 if IsValid(inv_statusbar) then
 	inv_statusbar.of_SetBorderType(0)
 	inv_statusbar.of_SetGapWidth(40)
-	inv_statusbar.of_Register('debugsrv', 'bitmap', 'dbsvc.bmp', 80)
-	inv_statusbar.of_Register('sqlspysrv', 'bitmap', 'sssvcoff.bmp', 80)
-	inv_statusbar.of_Register('debuglogwin', 'bitmap', 'dlgwnoff.bmp', 80)
-	inv_statusbar.of_Register('sqlspywin', 'bitmap', 'sswinoff.bmp', 80)
+	inv_statusbar.of_Register('debugsrv', 'bitmap', 'images\sb_debugsrv.svg', 80)
+	inv_statusbar.of_Register('sqlspysrv', 'bitmap', 'images\sb_sqlspysrv_off.svg', 80)
+	inv_statusbar.of_Register('debuglogwin', 'bitmap', 'images\sb_debuglogwin_off.svg', 80)
+	inv_statusbar.of_Register('sqlspywin', 'bitmap', 'images\sb_sqlspywin_off.svg', 80)
 	if gnv_app.ienv_object.Win16 then
 		inv_statusbar.of_SetGDI(true)
 		inv_statusbar.of_SetUser(true)
@@ -511,7 +514,7 @@ event pfc_postopen;call super::pfc_postopen;////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
 integer	li_rc
-long		ll_itemhandle, ll_leveltwoitemhandle
+long		ll_itemhandle
 
 setpointer(hourglass!)
 
@@ -751,6 +754,8 @@ If ll_handle > 0 And IsValid(tv_1.inv_levelsource) Then
 				ia_helptypeid = 100 + lds_source.GetItemNumber(ll_row, "category_id")
 			Case 3
 				ia_helptypeid = inv_catalog.of_GetHelpContext(lds_source.GetItemNumber(ll_row, "example_id"))
+			Case Else
+				// Any other level: no help context
 		End Choose
 	End If
 End If
@@ -823,7 +828,7 @@ event doubleclicked;////////////////////////////////////////////////////////////
 
 integer		 	li_level
 long			 	ll_currenttvitem, ll_lvrow, ll_selectedtreehandle
-string			ls_lvlabel, ls_windowname
+string			ls_lvlabel
 listviewitem 	llvi_selectedlvitem
 treeviewitem 	ltvi_newtreeitem, ltvi_startingtreeitem
 n_ds			 	lds_lvdatastore
@@ -939,7 +944,6 @@ event pfc_populate;/////////////////////////////////////////////////////////////
 //	override ancestor script
 //
 //////////////////////////////////////////////////////////////////////////////
-integer	li_rc
 long		ll_level, ll_row, ll_key
 string	ls_label
 n_ds		lds_data
@@ -972,6 +976,8 @@ choose case ll_level
 		inv_datasource.of_SetPictureColumn("7")
 		inv_datasource.of_SetStatePictureColumn("overlay_picture_idx")
 //		inv_datasource.of_SetOverlayPictureColumn("overlay_picture_idx")
+	case else
+		// Other levels have no list
 end choose
 
 // clear the listview
@@ -1083,7 +1089,6 @@ event ue_selectionchange;call super::ue_selectionchange;////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 //	
 //////////////////////////////////////////////////////////////////////////////
-Integer			li_rc
 long				ll_row
 treeviewitem	ltvi_selecteditem
 n_ds				lds_datastore

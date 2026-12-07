@@ -273,7 +273,7 @@ public function string of_padleft (string as_source, long al_length);///////////
 //	al_length		The desired length of the string.
 //
 //	Returns:  		String
-//						A string of length al_length wich contains as_source with
+//						A string of length al_length which contains as_source with
 //						spaces added to its left.
 //						If any argument's value is NULL, function returns NULL.
 //						If al_length is less or equal to length of as_source, the 
@@ -346,7 +346,7 @@ public function string of_padright (string as_source, long al_length);//////////
 //	al_length		The desired length of the string.
 //
 //	Returns:  		String
-//						A string of length al_length wich contains as_source with
+//						A string of length al_length which contains as_source with
 //						spaces added to its right.
 //						If any argument's value is NULL, function returns NULL.
 //						If al_length is less or equal to length of as_source, the 
@@ -2161,7 +2161,7 @@ public function string of_getkeyvalue (string as_source, string as_keyword, stri
 
 boolean	lb_done=false
 integer	li_keyword, li_separator, li_equal
-string	ls_keyvalue, ls_source, ls_exact
+string	ls_keyvalue, ls_source
 
 //Check parameters
 If IsNull(as_source) or IsNull(as_keyword) or IsNull(as_separator) Then
@@ -3077,7 +3077,7 @@ long		ll_Count, ll_ArrayUpBound
 ll_ArrayUpBound = UpperBound(as_source[])
 
 //Check parameters
-IF IsNull(as_delimiter) or (Not ll_ArrayUpBound>0) Then
+IF IsNull(as_delimiter) or (ll_ArrayUpBound <= 0) Then
 	Return -1
 End If
 
@@ -3335,10 +3335,46 @@ next
 return true
 end function
 
-public function boolean of_issurroundedby (string as_source, string as_surroundedby, string as_tobe_surrounded);return this.of_issurroundedby( as_source , as_surroundedby , as_surroundedby , as_tobe_surrounded )
+public function boolean of_issurroundedby (string as_source, string as_surroundedby, string as_tobe_surrounded);//////////////////////////////////////////////////////////////////////////////
+//
+//	Function:  		of_IsSurroundedBy
+//
+//	Access:  		public
+//
+//	Arguments:
+//	as_source		The source string to check.
+//	as_surroundedby		The string found before and after the characters to check.
+//	as_tobe_surrounded		The characters allowed between them.
+//
+//	Returns:  		boolean
+//						True, Ok
+//						False, Not ok
+//
+//	Description:  	Same as of_IsSurroundedBy with the same beginning and ending
+//						surrounding string.
+//
+//////////////////////////////////////////////////////////////////////////////
+return this.of_issurroundedby( as_source , as_surroundedby , as_surroundedby , as_tobe_surrounded )
 end function
 
-public function boolean of_iswellformedemailaddress (string as_emailaddress);return this.of_iswellformedemailaddress( as_emailaddress , this.cst_hotmail_rule  )
+public function boolean of_iswellformedemailaddress (string as_emailaddress);//////////////////////////////////////////////////////////////////////////////
+//
+//	Function:  		of_IsWellFormedEmailAddress
+//
+//	Access:  		public
+//
+//	Arguments:
+//	as_emailaddress		The Email address to check.
+//
+//	Returns:  		boolean
+//						True, Ok
+//						False, Not ok
+//
+//	Description:  	Checks that the Email address is well formed, using the HotMail
+//						validation rule (cst_hotmail_rule).
+//
+//////////////////////////////////////////////////////////////////////////////
+return this.of_iswellformedemailaddress( as_emailaddress , this.cst_hotmail_rule  )
 end function
 
 public function string of_trimspecificleadchars (string as_source, string as_totrim);//////////////////////////////////////////////////////////////////////////////
@@ -4104,6 +4140,8 @@ Do While ll_pos > 0 And ll_pos < ll_len
 		Case "1", "2", "3", "4", "5", "6", "7", "8", "9"
 			li_index = Integer(ls_next)
 			If li_index <= li_count Then ls_value = as_parms[li_index]
+		Case Else
+			// Not a placeholder: the text is kept as it is
 	End Choose
 	If Not IsNull(ls_value) Then
 		ls_result += Mid(as_text, ll_start, ll_pos - ll_start) + ls_value

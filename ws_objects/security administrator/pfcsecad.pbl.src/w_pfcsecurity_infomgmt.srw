@@ -152,7 +152,6 @@ protected function integer of_loadcontrols ();//////////////////////////////////
 // Libraries see https://github.com/OpenSourcePFCLibraries
 //
 //////////////////////////////////////////////////////////////////////////////
-integer li_rc
 long ll_row,ll_num_controls,ll_row_found,ll_num_rows
 string ls_control , ls_buffer, ls_row,ls_desc,ls_object_type,ls_exp
 boolean lb_filter
@@ -522,7 +521,7 @@ integer textsize = -8
 integer weight = 400
 fontpitch fontpitch = variable!
 fontfamily fontfamily = swiss!
-string facename = "MS Sans Serif"
+string facename = "Segoe UI"
 long textcolor = 33554432
 boolean sorted = false
 boolean vscrollbar = true

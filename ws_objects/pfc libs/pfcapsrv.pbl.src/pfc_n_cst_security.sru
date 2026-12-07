@@ -488,7 +488,6 @@ public function boolean of_setsecurity (datawindow adw_obj);////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
 string		ls_dwname
-integer     li_rc
 
 // check arguments
 If IsNull(adw_obj) or Not IsValid(adw_obj) Then Return False
@@ -557,7 +556,7 @@ protected function integer of_setdatawindowcolumns (datawindow adw_obj);////////
 */
 //
 //////////////////////////////////////////////////////////////////////////////
-integer	li_idx, li_posi, li_rc, li_count
+integer	li_idx, li_posi, li_count
 string	ls_currentstatus, ls_column, ls_modstring, ls_result
 
 // resort in case the filter reordered things
@@ -1030,11 +1029,8 @@ protected function integer of_scancontrolarray (string as_win_name, windowobject
 //
 //////////////////////////////////////////////////////////////////////////////
 
-int li_idx,li_obj_cnt,li_tab_cnt,li_tab_idx
-string ls_name,ls_tab_name,ls_object_type,ls_desc
-datawindow ldw_scan
-userobject lu_uo
-tab l_tab
+int li_idx, li_obj_cnt
+string ls_name, ls_object_type, ls_desc
 
 
 // check for controls and datawindows
@@ -1393,7 +1389,6 @@ public function boolean of_setsecurity (graphicobject ago_obj);/////////////////
 //////////////////////////////////////////////////////////////////////////////
 
 string		ls_objname
-integer		li_rc
 classdefinition	l_class, l_aww
 menu 			lm_menu
 userobject	luo_object
@@ -1583,7 +1578,7 @@ protected function integer of_setcontrolarray (string as_window, graphicobject a
 //
 //////////////////////////////////////////////////////////////////////////////
 
-integer	li_count, li_idx, li_tab_cnt, li_tab_idx, li_rc, li_numset, li_numsettemp
+integer	li_count, li_idx, li_tab_cnt, li_tab_idx, li_numset, li_numsettemp
 string	ls_name, ls_tab_name, ls_page_name
 userobject	lu_uo
 tab 			l_tab
@@ -1716,8 +1711,6 @@ string	ls_status
 long		ll_rownbr
 string	ls_findexp
 string 	ls_orig_filter
-integer	li_idx, li_count
-string	ls_control, ls_win
 string	ls_desiredfilter
 
 If is_forcedstatus <> "" Then
@@ -1947,17 +1940,14 @@ protected function integer of_setcontrolstatus (graphicobject ago_item, string a
 //
 //////////////////////////////////////////////////////////////////////////////
 
-string 	ls_itemname,  ls_result, ls_mod_string
-integer	li_rc, li_idx, li_posi, li_numset
-string	ls_current_status, ls_column
-string	ls_datawindow, ls_orig_filter
+string 	ls_itemname
+integer	li_numset
 boolean	lb_dummy, lb_null
 
 menu				l_menu
 commandbutton	l_cb
 checkbox			l_cbx
 radiobutton		l_rb
-datawindow		l_dw
 userobject		l_uo 
 tab				l_tab 
 listbox			l_lb
@@ -2696,7 +2686,25 @@ ids_items.sort()
 Return li_numset
 end function
 
-private function integer of_scancontrolarray_datawindow (string as_win_name, windowobject ao_object, string as_object_name);String		ls_name, ls_object_type, ls_desc
+private function integer of_scancontrolarray_datawindow (string as_win_name, windowobject ao_object, string as_object_name);//////////////////////////////////////////////////////////////////////////////
+//
+//	Function:  		of_ScanControlArray_DataWindow
+//
+//	Access:  		private
+//
+//	Arguments:
+//	as_win_name		The name of the window being scanned.
+//	ao_object		The control to scan.
+//	as_object_name		The names of its parent controls, ending in a period.
+//
+//	Returns:  		integer
+//						1
+//
+//	Description:  	Adds a DataWindow control to the security objects of the window
+//						if it isn't there yet, then scans its columns.
+//
+//////////////////////////////////////////////////////////////////////////////
+String		ls_name, ls_object_type, ls_desc
 DataWindow	ldw_scan
 
 ls_name = as_object_name+lower(classname(ao_object))
@@ -2708,7 +2716,25 @@ of_ScanDatawindow(as_win_name,ldw_scan,as_object_name)
 Return 1
 end function
 
-private function integer of_scancontrolarray_userobject (string as_win_name, windowobject ao_object, string as_object_name);String	ls_name, ls_object_type, ls_desc
+private function integer of_scancontrolarray_userobject (string as_win_name, windowobject ao_object, string as_object_name);//////////////////////////////////////////////////////////////////////////////
+//
+//	Function:  		of_ScanControlArray_UserObject
+//
+//	Access:  		private
+//
+//	Arguments:
+//	as_win_name		The name of the window being scanned.
+//	ao_object		The control to scan.
+//	as_object_name		The names of its parent controls, ending in a period.
+//
+//	Returns:  		integer
+//						1
+//
+//	Description:  	Adds a user object to the security objects of the window if it
+//						isn't there yet, then scans the controls inside it.
+//
+//////////////////////////////////////////////////////////////////////////////
+String	ls_name, ls_object_type, ls_desc
 UserObject	lu_uo
 
 ls_name = as_object_name+lower(classname(ao_object))
@@ -2725,7 +2751,26 @@ of_ScanControlArray(as_win_name,lu_uo.control,ls_name)
 Return 1
 end function
 
-private function integer of_scancontrolarray_tab (string as_win_name, windowobject ao_object, string as_object_name);int   li_tab_idx, li_tab_cnt
+private function integer of_scancontrolarray_tab (string as_win_name, windowobject ao_object, string as_object_name);//////////////////////////////////////////////////////////////////////////////
+//
+//	Function:  		of_ScanControlArray_Tab
+//
+//	Access:  		private
+//
+//	Arguments:
+//	as_win_name		The name of the window being scanned.
+//	ao_object		The control to scan.
+//	as_object_name		The names of its parent controls, ending in a period.
+//
+//	Returns:  		integer
+//						1
+//
+//	Description:  	Adds a Tab control and each of its tab pages to the security
+//						objects of the window if they aren't there yet, then scans the
+//						controls on each tab page.
+//
+//////////////////////////////////////////////////////////////////////////////
+int   li_tab_idx, li_tab_cnt
 String	ls_name, ls_object_type, ls_desc, ls_tab_name
 tab	l_tab
 userobject	lu_uo
@@ -3270,7 +3315,7 @@ public function boolean of_isenabledallowed (string as_window, string as_control
 string	ls_status
 
 ls_status = of_GetStatus(as_window, as_control)
-Return Not (ls_status = DISABLE Or ls_status = INVISIBLE)
+Return ls_status <> DISABLE And ls_status <> INVISIBLE
 end function
 
 public function boolean of_isvisibleallowed (string as_window, string as_control);//////////////////////////////////////////////////////////////////////////////
@@ -3373,7 +3418,7 @@ string	ls_name, ls_status
 If of_GetControlName(ado_control, lw_window, ls_name) <> 1 Then Return True
 // The default status only applies to the controls of_SetSecurity applies it to
 ls_status = of_GetStatus(lw_window.ClassName(), ls_name, of_IsDefaultEligible(ado_control))
-Return Not (ls_status = DISABLE Or ls_status = INVISIBLE)
+Return ls_status <> DISABLE And ls_status <> INVISIBLE
 end function
 
 public function boolean of_isvisibleallowed (dragobject ado_control);//////////////////////////////////////////////////////////////////////////////
@@ -3714,6 +3759,8 @@ Choose Case apo_object.TypeOf()
 	Case statusbar!, tabbedbar!
 		// Frame chrome
 		Return False
+	Case Else
+		// Any other object is eligible: returns True below
 End Choose
 
 Return True
@@ -3995,6 +4042,8 @@ ElseIf of_IsDefaultEligible(am_menu) And Not of_IsSettled(am_menu) Then
 		is_forcedstatus = ""
 		ib_restrictonly = lb_restrictonly
 	END TRY
+Else
+	// Not eligible for the default status, or already settled: leave it as it is
 End If
 
 Return li_numset

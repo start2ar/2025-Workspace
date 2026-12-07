@@ -33,7 +33,7 @@ public function long f_GetLibraries (ref string as_libraries[]);//*-------------
 //*    f_GetLibraries: Return the Library List
 //*-----------------------------------------------------------------*/
 long ll_l, ll_libs
-string ls_libraries[], ls_liblist
+string ls_libraries[]
 pfcscanner_n_cst_string lnv_string
 
 ll_libs = lnv_string.of_ParseToArray ( this.Text, ";~r~n", ls_libraries ) 
@@ -59,8 +59,8 @@ ll_pos = this.SelectedStart ( )
 ll_len = this.SelectedLength ( ) 
 If ll_pos + ll_len > Len ( this.Text ) Then ll_len = 0
 
-If ll_pos > 1 Then lb_linefeedbegin = Not ( Mid ( this.Text, ll_pos - 2, 2 ) = "~r~n" )
-lb_linefeedend = Not ( Mid ( this.Text, ll_pos + ll_len, 2 ) = "~r~n" )
+If ll_pos > 1 Then lb_linefeedbegin = ( Mid ( this.Text, ll_pos - 2, 2 ) <> "~r~n" )
+lb_linefeedend = ( Mid ( this.Text, ll_pos + ll_len, 2 ) <> "~r~n" )
 
 If lb_linefeedbegin Then ls_text = "~r~n"
 ls_text = ls_text + as_library + ";"
@@ -73,7 +73,7 @@ public function integer f_populate (string as_libraries[]);//*------------------
 //*    f_Populate: Initialize the list
 //*-----------------------------------------------------------------*/
 long ll_o, ll_objects
-string ls_libraries[], ls_app, ls_applib, ls_text
+string ls_text
 
 ls_text = ""
 ll_objects = UpperBound ( as_libraries )
@@ -99,8 +99,8 @@ ll_pos = this.SelectedStart ( )
 ll_len = this.SelectedLength ( ) 
 If ll_pos + ll_len > Len ( this.Text ) Then ll_len = 0
 
-If ll_pos > 1 Then lb_linefeedbegin = Not ( Mid ( this.Text, ll_pos - 2, 2 ) = "~r~n" )
-lb_linefeedend = Not ( Mid ( this.Text, ll_pos + ll_len, 2 ) = "~r~n" )
+If ll_pos > 1 Then lb_linefeedbegin = ( Mid ( this.Text, ll_pos - 2, 2 ) <> "~r~n" )
+lb_linefeedend = ( Mid ( this.Text, ll_pos + ll_len, 2 ) <> "~r~n" )
 
 If lb_linefeedbegin Then ls_text = "~r~n"
 ll_libs = UpperBound ( as_libraries )

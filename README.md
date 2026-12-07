@@ -8,12 +8,17 @@ Once you have forked the project your copy will show you when we have made addit
 
 <img width="1157" height="80" alt="image" src="https://github.com/user-attachments/assets/1a708200-0ddc-4355-9afe-9800447323bf" />
 
+## PowerBuilder version
+
+PFC 2025 is meant for PowerBuilder 2025 R2: PFC's message box and printed TreeView, and the Examples app and PEAT, show SVG images, which PowerBuilder shows from 2025 R2. PFC itself also works with PowerBuilder 2025 GA after a few changes to use PNG versions of its images; see [pfc libs/images](pfc%20libs/images/README.md#powerbuilder-2025-ga). The Examples app and PEAT need 2025 R2.
+
 ## The Examples app
 
 The `pfc examples` target is a catalog of small windows that each show a PFC service at work.  See [examples/README.md](examples/README.md) for setting it up (the EASDEMO database and the images) and for the list of examples.
 
 ## Demo apps
 
+- `peat demo app` (PEAT, in `demoapp`): a small project estimation and tracking application built with PFC, with a ribbon, a UI theme and SVG icons. See [demoapp/README.md](demoapp/README.md).
 - `openid demo`: signing in with an OpenID Connect identity provider (Authentik, Microsoft Entra ID, Google), the OAuth 2.0 flows, and PFC security from the provider's groups. See [openid demo/README.md](openid%20demo/README.md).
 - `smtp demo`: sending mail with `n_smtpclient` and an OAuth 2.0 token. See [smtp demo/README.md](smtp%20demo/README.md).
 
@@ -45,6 +50,19 @@ pwsh -File tools\build.ps1 -NoBuild                                 # only refre
 The exe and PBDs go to `build\<target>\`. The script exits with 0 on success, 1 if the refresh or a build fails (compile errors are listed), and 2 if it could not start. The refresh imports every object of a target, so it takes a minute or so; the build is incremental unless you pass `-Full`.
 
 The refresh uses `refresh.json`, a PBAutoBuild build file with a "Merging" entry for each target, which can also be run on its own: `pbautobuild250 /f refresh.json`.
+
+## Adding an intermediate extension level (Library Extender)
+
+`tools\New-PfcExtensionLayer.ps1` does what the Library Extender wizard in the PowerBuilder IDE did for the Sybase PFC: it adds an intermediate extension level (`pfd_` objects in `pfd*` libraries) between the PFC ancestor level (`pfc_` objects) and the extension level (the `pfe*` libraries), so corporate or departmental changes have a place of their own. For each extension object `X` that inherits from `pfc_X`, it creates an empty `pfd_X`, changes `X` to inherit from `pfd_X`, and adds the new libraries to the library list of every target that uses the extension libraries. It works in workspaces and in solutions, and it's safe to run again: after you install a new PFC release, it points the new extension objects back at your existing `pfd_` objects. Close PowerBuilder and commit first.
+
+In a workspace it changes the source in `ws_objects`; `-Build` then imports that source into the PBLs (a PBAutoBuild "Merging" step with `RefreshPbl` false), which also creates the new PBLs.
+
+```
+pwsh -File tools\New-PfcExtensionLayer.ps1 -Path PFC.pbw -WhatIf     # show what would change
+pwsh -File tools\New-PfcExtensionLayer.ps1 -Path PFC.pbw -Build      # change it, then import into the PBLs
+```
+
+Once a workspace has an intermediate level, prefer an incremental merge (`"RefreshPbl": false`) to a full refresh (`"RefreshPbl": true`) in a PBAutoBuild build file: in PowerBuilder 2025 the full refresh sometimes fails, with an exception in the merge followed by compile errors such as `Illegal data type: u_dw`. It's intermittent, and running the refresh again usually works. See `tools\New-PfcExtensionLayer.md` for details, the options, taking a new PFC release, and adding more than one level.
 
 If you would like to contribute to the project, please watch this video:
 
